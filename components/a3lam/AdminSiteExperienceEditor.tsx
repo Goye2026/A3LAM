@@ -104,7 +104,22 @@ function SettingsFields({ value, copy, update }: { value: SiteSettings; copy: Fo
 }
 
 function IdentityFields({ value, copy, update }: { value: SiteIdentity; copy: FoundationMessages; update: (value: SiteIdentity) => void }) {
-  return <div className="admin-form-grid"><label>{copy.adminSiteName}<input className="admin-input" value={value.siteName} onChange={event => update({ ...value, siteName: event.target.value })} maxLength={120} required /></label><label>{copy.adminShortName}<input className="admin-input" dir="ltr" value={value.shortName} onChange={event => update({ ...value, shortName: event.target.value })} maxLength={60} required /></label><label>{copy.adminTagline}<input className="admin-input" value={value.tagline} onChange={event => update({ ...value, tagline: event.target.value })} maxLength={240} /></label><label>{copy.adminLogo}<input className="admin-input" dir="ltr" value={value.logoUrl} onChange={event => update({ ...value, logoUrl: event.target.value })} maxLength={1000} /></label><label>{copy.adminFavicon}<input className="admin-input" dir="ltr" value={value.faviconUrl} onChange={event => update({ ...value, faviconUrl: event.target.value })} maxLength={1000} /></label><label className="admin-form-wide">{copy.adminBrandDescription}<textarea className="admin-input" rows={4} value={value.brandDescription} onChange={event => update({ ...value, brandDescription: event.target.value })} maxLength={500} /></label></div>;
+  const updateLogo = (item: CmsMediaPickerItem) => update({ ...value, logoUrl: item.publicUrl });
+  return <div className="admin-form-grid">
+    <label>{copy.adminSiteName}<input className="admin-input" value={value.siteName} onChange={event => update({ ...value, siteName: event.target.value })} maxLength={120} required /></label>
+    <label>{copy.adminShortName}<input className="admin-input" dir="ltr" value={value.shortName} onChange={event => update({ ...value, shortName: event.target.value })} maxLength={60} required /></label>
+    <label>{copy.adminTagline}<input className="admin-input" value={value.tagline} onChange={event => update({ ...value, tagline: event.target.value })} maxLength={240} /></label>
+    <div className="admin-fieldset admin-form-wide">
+      <strong>{copy.adminLogo}</strong>
+      <p className="admin-field-hint">{value.logoUrl || copy.adminMediaPrivate}</p>
+      {value.logoUrl ? <><img src={value.logoUrl} alt={copy.adminLogo} width={320} height={120} className="admin-logo-preview" /><button className="button button-quiet" type="button" onClick={() => update({ ...value, logoUrl: "" })}>{copy.adminRemove}</button></> : null}
+      <CmsMediaPicker copy={copy} canSelect onSelect={updateLogo} />
+      <a className="admin-field-hint" href="/admin/media">إدارة مكتبة الوسائط</a>
+      <label>{copy.adminUrl}<input className="admin-input" dir="ltr" value={value.logoUrl} onChange={event => update({ ...value, logoUrl: event.target.value })} maxLength={1000} /></label>
+    </div>
+    <label>{copy.adminFavicon}<input className="admin-input" dir="ltr" value={value.faviconUrl} onChange={event => update({ ...value, faviconUrl: event.target.value })} maxLength={1000} /></label>
+    <label className="admin-form-wide">{copy.adminBrandDescription}<textarea className="admin-input" rows={4} value={value.brandDescription} onChange={event => update({ ...value, brandDescription: event.target.value })} maxLength={500} /></label>
+  </div>;
 }
 
 function AppearanceFields({ value, copy, update }: { value: AppearanceSettings; copy: FoundationMessages; update: (value: AppearanceSettings) => void }) {

@@ -2,10 +2,10 @@ import Link from "next/link";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { CategoryCard } from "@/components/a3lam/CategoryCard";
-import { HomepageDiscovery } from "@/components/a3lam/HomepageDiscovery";
 import { HomepageFeaturedSlider } from "@/components/a3lam/HomepageFeaturedSlider";
 import { HomepageTrust } from "@/components/a3lam/HomepageTrust";
 import { PersonCard } from "@/components/a3lam/PersonCard";
+import { ProfessionalProfileCard } from "@/components/a3lam/ProfessionalProfileCard";
 import { SearchDiscovery } from "@/components/a3lam/SearchDiscovery";
 import { SiteFrame } from "@/components/a3lam/SiteFrame";
 import { toDisplayCategories, toDisplayPeople } from "@/lib/a3lam/catalog";
@@ -15,6 +15,7 @@ import { defaultLocale } from "@/lib/i18n/config";
 import { getPublicMessages, type PublicMessages } from "@/lib/i18n/messages";
 import { withTimeout } from "@/lib/foundation/withTimeout";
 import { personService } from "@/lib/services/personService";
+import { listPublicProfiles, type PublicProfile } from "@/lib/user/profileRepository";
 import { siteExperienceDefaults, type HomepageSettings as HomepageConfig } from "@/lib/site-experience/config";
 import { siteExperienceRepository } from "@/lib/site-experience/repository";
 
@@ -117,13 +118,15 @@ function CatalogStats({ copy, peopleCount = null, categoriesCount = null, unavai
 async function HomepageCatalogSections({ homepage, copy, publicCopy, homepageCopy }: CatalogSectionsProps) {
   let categories: Category[] = [];
   let people: Person[] = [];
+  let professionalProfiles: PublicProfile[] = [];
   let dataUnavailable = false;
 
   try {
-    [categories, people] = await withTimeout(
+    [categories, people, professionalProfiles] = await withTimeout(
       Promise.all([
         personService.listCategories(),
         personService.listPublishedPeople(),
+        listPublicProfiles(),
       ]),
       HOMEPAGE_DATA_TIMEOUT_MS,
     );
@@ -160,6 +163,25 @@ async function HomepageCatalogSections({ homepage, copy, publicCopy, homepageCop
               </div>
             </>
           ) : (
+              <EmptyCatalogState message={dataUnavailable ? copy.dataUnavailable : copy.featuredEmpty} alert={dataUnavailable} />
+            )}
+          </section>
+        ) : null}
+      {isVisible(homepage, "profiles") && homepage.profiles.visible ? (
+        <section className="section-block professional-profiles-section" id="profiles" aria-labelledby="profiles-title" style={sectionStyle(homepage, "profiles")}>
+          <div className="section-header-row">
+            <div>
+              <p className="eyebrow">{homepageCopy.homeAudience}</p>
+              <h2 id="profiles-title">{homepage.profiles.title}</h2>
+            </div>
+            <Link className="text-link" href="/search">{copy.viewAll} <span aria-hidden="true">↗</span></Link>
+          </div>
+          <p className="section-description">{homepage.profiles.description}</p>
+          {professionalProfiles.length > 0 ? (
+            <div className="people-grid professional-profiles-grid">
+              {professionalProfiles.slice(0, 3).map((profile) => <ProfessionalProfileCard key={profile.id} profile={profile} />)}
+            </div>
+          ) : (
             <EmptyCatalogState message={dataUnavailable ? copy.dataUnavailable : copy.featuredEmpty} alert={dataUnavailable} />
           )}
         </section>
@@ -183,7 +205,6 @@ async function HomepageCatalogSections({ homepage, copy, publicCopy, homepageCop
               <EmptyCatalogState message={dataUnavailable ? copy.dataUnavailable : copy.categoryNoPeople} alert={dataUnavailable} />
             )}
           </section>
-          <HomepageDiscovery copy={publicCopy} />
         </>
       ) : null}
     </div>
@@ -260,14 +281,6 @@ export default async function HomePage() {
         </Suspense>
 
         {isVisible(homepage, "about") && homepage.about.visible ? <HomepageTrust copy={publicCopy} title={homepage.about.title} description={homepage.about.description} style={sectionStyle(homepage, "about")} /> : null}
-
-        {isVisible(homepage, "profiles") && homepage.profiles.visible ? (
-          <section className="editorial-band editorial-band-profile" id="profiles" aria-labelledby="profiles-title" style={sectionStyle(homepage, "profiles")}>
-            <div className="editorial-mark" aria-hidden="true">+</div>
-            <div><p className="eyebrow">{homepageCopy.homeAudience}</p><h2 id="profiles-title">{homepage.profiles.title}</h2><p>{homepage.profiles.description}</p></div>
-            <a className="button button-light" href={homepage.profiles.cta.href}>{homepage.profiles.cta.label}<span aria-hidden="true">↗</span></a>
-          </section>
-        ) : null}
 
         {isVisible(homepage, "final_cta") ? (
           <section className="editorial-band editorial-band-contribute" id="contribute" aria-labelledby="cta-title" style={sectionStyle(homepage, "final_cta")}>
