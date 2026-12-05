@@ -38,7 +38,6 @@ export function parseMediaMetadataInput(value: unknown): MediaMetadataInput {
     license: text(item.license, "license", 300),
     visibility,
   } as MediaMetadataInput;
-  if (result.visibility === "public" && (!result.sourceUrl || !result.license)) throw new MediaInputError("Public media requires a source URL and license");
   return result;
 }
 

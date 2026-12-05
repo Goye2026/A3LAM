@@ -1,18 +1,18 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { MediaInputError, parseMediaMetadataInput } from "@/lib/media/validation";
+import { parseMediaMetadataInput } from "@/lib/media/validation";
 import { classifyCloudinaryError } from "@/lib/storage/provider";
 
 const root = resolve(process.cwd());
 const read = (path: string) => readFileSync(resolve(root, path), "utf8");
 
 describe("Phase 17.20.15 media upload repair", () => {
-  it("keeps public media source and license requirements explicit", () => {
+  it("allows public media without optional source and license metadata", () => {
     const client = read("components/a3lam/MediaLibraryClient.tsx");
-    expect(client).toContain('required={visibility === "public"}');
-    expect(client).toContain("الصور العامة تتطلب مصدر الصورة والترخيص أو الحقوق.");
-    expect(() => parseMediaMetadataInput({ altText: "صورة", sourceUrl: "", attribution: "", license: "", visibility: "public" })).toThrow(MediaInputError);
+    expect(client).not.toContain('required={visibility === "public"}');
+    expect(client).not.toContain("الصور العامة تتطلب مصدر الصورة والترخيص أو الحقوق.");
+    expect(parseMediaMetadataInput({ altText: "صورة", sourceUrl: "", attribution: "", license: "", visibility: "public" })).toMatchObject({ visibility: "public", sourceUrl: null, license: "" });
     expect(parseMediaMetadataInput({ altText: "صورة", sourceUrl: "https://example.com/source", attribution: "Example", license: "CC BY", visibility: "public" })).toMatchObject({ visibility: "public" });
   });
 
