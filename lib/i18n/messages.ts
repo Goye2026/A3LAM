@@ -42,6 +42,7 @@ export type FoundationMessages = {
   homeAudience: string;
   homeCreateProfile: string;
   homeExplore: string;
+  homeBrowseProfiles: string;
   editorUnsaved: string;
   editorSaved: string;
   editorSaving: string;
@@ -991,9 +992,9 @@ const ar: FoundationMessages = {
   siteName: "أعلام",
   phaseStatus: "منصة معرفية موثوقة",
   heroEyebrow: "اكتشف أثر الشخصيات العربية",
-  heroTitle: "أعلام — موسوعة الشخصيات العربية والسير المهنية",
+  heroTitle: "اكتشف الشخصيات والكفاءات العربية",
   heroLede:
-    "اكتشف الشخصيات العربية، وابحث عن المهنيين، وأنشئ سيرتك الذاتية في مساحة واحدة. تُنشر الملفات المهنية بعد المراجعة وربط المعلومات بمصادر واضحة.",
+    "منصة تجمع سير الشخصيات العربية وإنجازاتها، وتتيح للمهنيين تقديم مسيرتهم وخبراتهم في ملفات منظمة.",
   primaryAction: "استكشف الشخصيات",
   secondaryAction: "تصفح التصنيفات",
   scopeKicker: "مبدأ التحرير",
@@ -1027,6 +1028,7 @@ const ar: FoundationMessages = {
   homeAudience: "موسوعة عربية + منصة سير ذاتية مهنية",
   homeCreateProfile: "أنشئ سيرتك الذاتية",
   homeExplore: "استكشف الأعلام",
+  homeBrowseProfiles: "تصفح الملفات المهنية",
   editorUnsaved: "لديك تغييرات غير محفوظة",
   editorSaved: "تم حفظ المسودة",
   editorSaving: "جارٍ حفظ المسودة…",
@@ -1977,9 +1979,9 @@ const en: FoundationMessages = {
   siteName: "A3LAM",
   phaseStatus: "Trusted knowledge platform",
   heroEyebrow: "Discover Arab impact",
-  heroTitle: "A3LAM — Arab people and professional profiles",
+  heroTitle: "Discover Arab people and expertise",
   heroLede:
-    "Discover Arab people, search for professionals, and create your CV in one trusted space. Professional profiles are published after review and clear source attribution.",
+    "A platform for Arab biographies and achievements, where professionals can present their experience in structured profiles.",
   primaryAction: "Explore people",
   secondaryAction: "Browse categories",
   scopeKicker: "Editorial principle",
@@ -2013,6 +2015,7 @@ const en: FoundationMessages = {
   homeAudience: "Arabic encyclopedia + professional CV platform",
   homeCreateProfile: "Create your CV",
   homeExplore: "Explore A3LAM",
+  homeBrowseProfiles: "Browse professional profiles",
   editorUnsaved: "You have unsaved changes",
   editorSaved: "Draft saved",
   editorSaving: "Saving draft…",

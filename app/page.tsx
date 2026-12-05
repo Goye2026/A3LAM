@@ -31,6 +31,7 @@ type HomepageCopy = PublicMessages & {
   heroLede: string;
   homeCreateProfile: string;
   homeExplore: string;
+  homeBrowseProfiles: string;
   searchHint: string;
   searchPlaceholder: string;
   searchHelperText: string;
@@ -66,8 +67,8 @@ function buildHomepageCopy(homepage: HomepageConfig, copy: PublicMessages, publi
   return {
     ...publicCopy,
     heroEyebrow: homepage.hero.eyebrow || copy.heroEyebrow,
-    heroTitle: homepage.hero.title || copy.heroTitle,
-    heroLede: homepage.hero.subtitle || copy.heroLede,
+    heroTitle: homepage.hero.title && homepage.hero.title !== siteExperienceDefaults.homepage.hero.title ? homepage.hero.title : copy.heroTitle,
+    heroLede: homepage.hero.subtitle && homepage.hero.subtitle !== siteExperienceDefaults.homepage.hero.subtitle ? homepage.hero.subtitle : copy.heroLede,
     homeCreateProfile: homepage.hero.primary.label || copy.homeCreateProfile,
     homeExplore: homepage.hero.secondary.label || copy.homeExplore,
     searchHint: homepage.search.title || copy.searchHint,
@@ -141,7 +142,6 @@ async function HomepageCatalogSections({ homepage, copy, publicCopy, homepageCop
 
   return (
     <div className="homepage-catalog-stream" style={{ display: "contents" }}>
-      <div className="homepage-stats-section" style={{ order: -1 }}><CatalogStats copy={copy} peopleCount={people.length} categoriesCount={categories.length} unavailable={dataUnavailable} /></div>
       {isVisible(homepage, "search") ? <SearchDiscovery copy={homepageCopy} categories={categories} helperText={homepageCopy.searchHelperText} style={sectionStyle(homepage, "search")} /> : null}
       {isVisible(homepage, "featured") ? (
         <section className="section-block featured-section" id="featured" aria-labelledby="featured-title" style={sectionStyle(homepage, "featured")}>
@@ -247,10 +247,7 @@ export default async function HomePage() {
         {isVisible(homepage, "hero") ? (
           <section className="a3lam-hero" aria-labelledby="hero-title" style={sectionStyle(homepage, "hero")}>
             <div className="hero-content">
-              <div className="hero-kicker-row">
-                <p className="eyebrow">{homepageCopy.heroEyebrow}</p>
-                <span className="hero-index" aria-hidden="true">01 / 03</span>
-              </div>
+              <p className="eyebrow">{homepageCopy.heroEyebrow}</p>
               <p className="hero-audience">{homepageCopy.homeAudience}</p>
               <h1 id="hero-title">
                 <span className="hero-title-lead">أعلام</span>
@@ -259,9 +256,9 @@ export default async function HomePage() {
               <p className="hero-lede">{homepageCopy.heroLede}</p>
               <div className="hero-actions">
                 <a className="button button-primary" href={homepage.hero.secondary.href}>{homepageCopy.homeExplore}<span aria-hidden="true">↗</span></a>
+                <a className="button button-quiet" href="#profiles">{homepageCopy.homeBrowseProfiles}</a>
                 <a className="button button-quiet" href={homepage.hero.primary.href}>{homepageCopy.homeCreateProfile}</a>
               </div>
-              <div className="hero-note-line"><span className="note-dot" aria-hidden="true" /><span>{homepageCopy.scopeDescription}</span></div>
             </div>
             <div className={`hero-visual${homepage.hero.imageUrl ? " hero-visual-image" : ""}`} aria-hidden="true">
               {homepage.hero.imageUrl ? <span className="hero-visual-image-layer" style={{ backgroundImage: `url(${homepage.hero.imageUrl})` }} /> : null}
@@ -271,7 +268,6 @@ export default async function HomePage() {
               <div className="hero-seal"><span>أ</span><small>A3LAM</small></div>
               <span className="hero-coordinate coordinate-one">16° N</span>
               <span className="hero-coordinate coordinate-two">YEMEN / 01</span>
-              <span className="hero-visual-caption">{copy.publishedDataNote}</span>
             </div>
           </section>
         ) : null}
