@@ -4996,3 +4996,44 @@ textarea.admin-input { resize: vertical; }
     order: -1;
   }
 }
+
+.cms-media-picker-upload {
+  display: grid;
+  gap: var(--space-3);
+  margin-block-end: var(--space-4);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+}
+
+.cms-media-picker-upload h3,
+.cms-media-picker-upload p {
+  margin: 0;
+}
+
+.cms-media-picker-upload-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.cms-media-picker-upload-grid label {
+  display: grid;
+  gap: .35rem;
+}
+
+.cms-media-picker-upload-grid input {
+  min-width: 0;
+  padding: .65rem .75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+@media (max-width: 640px) {
+  .cms-media-picker-upload-grid {
+    grid-template-columns: 1fr;
+  }
+}

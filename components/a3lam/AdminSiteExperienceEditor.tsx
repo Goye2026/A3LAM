@@ -87,7 +87,7 @@ export function AdminSiteExperienceEditor({ resource, title, copy, initial, unav
     <section className="admin-version-strip" aria-label={copy.adminSiteExperienceDescription}><div><span>{copy.adminDraftVersion}</span><strong>{hasDraft ? copy.adminDraft : copy.adminPublished}</strong></div><div><span>{copy.adminPublishedVersion}</span><strong>{initial.publishedAt ? new Date(initial.publishedAt).toLocaleString() : copy.adminNoRecent}</strong></div><div><span>{copy.adminLastSaved}</span><strong>{initial.updatedAt ? new Date(initial.updatedAt).toLocaleString() : copy.adminNoRecent}</strong></div></section>
     <form className="admin-editor-form" onSubmit={(event) => { event.preventDefault(); void saveDraft(); }}>
       {resource === "settings" ? <SettingsFields value={draft as SiteSettings} copy={copy} update={value => updateDraft(value)} /> : null}
-      {resource === "identity" ? <IdentityFields value={draft as SiteIdentity} copy={copy} update={value => updateDraft(value)} /> : null}
+      {resource === "identity" ? <IdentityFields value={draft as SiteIdentity} published={published as SiteIdentity} copy={copy} canEdit={canEdit} update={value => updateDraft(value)} /> : null}
       {resource === "appearance" ? <AppearanceFields value={draft as AppearanceSettings} copy={copy} update={value => updateDraft(value)} /> : null}
       {resource === "homepage" ? <HomepageFields value={draft as HomepageSettings} copy={copy} update={value => updateDraft(value)} directoryOptions={directoryOptions} /> : null}
       {resource === "navigation" ? <NavigationFields value={draft as NavigationSettings} copy={copy} update={value => updateDraft(value)} directoryOptions={directoryOptions} /> : null}
@@ -103,7 +103,7 @@ function SettingsFields({ value, copy, update }: { value: SiteSettings; copy: Fo
   return <div className="admin-form-grid"><label>{copy.adminSiteName}<input className="admin-input" value={value.siteName} onChange={event => update({ ...value, siteName: event.target.value })} maxLength={120} required /></label><label>{copy.adminTagline}<input className="admin-input" value={value.siteTagline} onChange={event => update({ ...value, siteTagline: event.target.value })} maxLength={240} /></label><label className="admin-form-wide">{copy.adminDefaultDescription}<textarea className="admin-input" rows={4} value={value.siteDescription} onChange={event => update({ ...value, siteDescription: event.target.value })} maxLength={500} /></label><label>{copy.adminDefaultLanguage}<select className="admin-input" value={value.defaultLanguage} onChange={event => update({ ...value, defaultLanguage: event.target.value as SiteSettings["defaultLanguage"] })}><option value="ar">ar</option><option value="en">en</option></select></label><label>{copy.adminDirection}<select className="admin-input" value={value.defaultDirection} onChange={event => update({ ...value, defaultDirection: event.target.value as SiteSettings["defaultDirection"] })}><option value="rtl">rtl</option><option value="ltr">ltr</option></select></label><label>{copy.adminSupportEmail}<input className="admin-input" dir="ltr" type="email" value={value.supportEmail} onChange={event => update({ ...value, supportEmail: event.target.value })} maxLength={320} /></label><label>{copy.adminContactEmail}<input className="admin-input" dir="ltr" type="email" value={value.contactEmail} onChange={event => update({ ...value, contactEmail: event.target.value })} maxLength={320} /></label></div>;
 }
 
-function IdentityFields({ value, copy, update }: { value: SiteIdentity; copy: FoundationMessages; update: (value: SiteIdentity) => void }) {
+function IdentityFields({ value, published, copy, canEdit, update }: { value: SiteIdentity; published: SiteIdentity; copy: FoundationMessages; canEdit: boolean; update: (value: SiteIdentity) => void }) {
   const updateLogo = (item: CmsMediaPickerItem) => update({ ...value, logoUrl: item.publicUrl });
   return <div className="admin-form-grid">
     <label>{copy.adminSiteName}<input className="admin-input" value={value.siteName} onChange={event => update({ ...value, siteName: event.target.value })} maxLength={120} required /></label>
@@ -111,10 +111,13 @@ function IdentityFields({ value, copy, update }: { value: SiteIdentity; copy: Fo
     <label>{copy.adminTagline}<input className="admin-input" value={value.tagline} onChange={event => update({ ...value, tagline: event.target.value })} maxLength={240} /></label>
     <div className="admin-fieldset admin-form-wide">
       <strong>{copy.adminLogo}</strong>
+      <p className="admin-field-hint">{copy.adminCurrentPublishedLogo}</p>
+      {published.logoUrl ? <img src={published.logoUrl} alt={copy.adminCurrentPublishedLogo} width={320} height={120} className="admin-logo-preview" /> : <p className="admin-field-hint">{copy.adminRestoreDefaultLogo}</p>}
+      <p className="admin-field-hint">{copy.adminSelectedLogo}</p>
       <p className="admin-field-hint">{value.logoUrl || copy.adminMediaPrivate}</p>
-      {value.logoUrl ? <><img src={value.logoUrl} alt={copy.adminLogo} width={320} height={120} className="admin-logo-preview" /><button className="button button-quiet" type="button" onClick={() => update({ ...value, logoUrl: "" })}>{copy.adminRemove}</button></> : null}
-      <CmsMediaPicker copy={copy} canSelect onSelect={updateLogo} />
-      <a className="admin-field-hint" href="/admin/media">إدارة مكتبة الوسائط</a>
+      {value.logoUrl ? <><img src={value.logoUrl} alt={copy.adminLogo} width={320} height={120} className="admin-logo-preview" /><button className="button button-quiet" type="button" onClick={() => update({ ...value, logoUrl: "" })}>{copy.adminRestoreDefaultLogo}</button></> : null}
+      <CmsMediaPicker copy={copy} canSelect={canEdit} canUpload={canEdit} onSelect={updateLogo} />
+      <a className="admin-field-hint" href="/admin/media">{copy.adminMediaLibrary}</a>
       <label>{copy.adminUrl}<input className="admin-input" dir="ltr" value={value.logoUrl} onChange={event => update({ ...value, logoUrl: event.target.value })} maxLength={1000} /></label>
     </div>
     <label>{copy.adminFavicon}<input className="admin-input" dir="ltr" value={value.faviconUrl} onChange={event => update({ ...value, faviconUrl: event.target.value })} maxLength={1000} /></label>

@@ -537,6 +537,9 @@ export type FoundationMessages = {
   adminSupportEmail: string;
   adminContactEmail: string;
   adminLogo: string;
+  adminCurrentPublishedLogo: string;
+  adminSelectedLogo: string;
+  adminRestoreDefaultLogo: string;
   adminFavicon: string;
   adminShortName: string;
   adminBrandDescription: string;
@@ -1523,6 +1526,9 @@ const ar: FoundationMessages = {
   adminSupportEmail: "بريد الدعم",
   adminContactEmail: "بريد التواصل",
   adminLogo: "الشعار",
+  adminCurrentPublishedLogo: "الشعار المنشور حاليًا",
+  adminSelectedLogo: "الشعار المحدد في المسودة",
+  adminRestoreDefaultLogo: "لا يوجد شعار مخصص؛ سيظهر الشعار الافتراضي.",
   adminFavicon: "أيقونة الموقع",
   adminShortName: "الاسم المختصر",
   adminBrandDescription: "وصف الهوية",
@@ -2510,6 +2516,9 @@ const en: FoundationMessages = {
   adminSupportEmail: "Support email",
   adminContactEmail: "Contact email",
   adminLogo: "Logo",
+  adminCurrentPublishedLogo: "Currently published logo",
+  adminSelectedLogo: "Logo selected in draft",
+  adminRestoreDefaultLogo: "No custom logo is published; the default mark will be shown.",
   adminFavicon: "Favicon",
   adminShortName: "Short name",
   adminBrandDescription: "Brand description",
