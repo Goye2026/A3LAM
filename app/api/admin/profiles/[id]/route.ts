@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { requireAdminAsync, requirePermissionPrincipal, adminErrorResponse } from "@/lib/admin/http";
-import { getAdminProfile, transitionAdminProfile } from "@/lib/user/profileRepository";
+import { getAdminProfile, saveAdminProfile, transitionAdminProfile } from "@/lib/user/profileRepository";
 import type { ProfileStatus } from "@/lib/domain/a3lam";
 import { isSameOriginMutation } from "@/lib/user/requestSecurity";
+import { parseProfileInput, validateProfileForPublication } from "@/lib/user/profileValidation";
 
 export const runtime = "nodejs";
 
@@ -25,7 +26,19 @@ export async function PATCH(request: Request, context: RouteContext) {
   if (authenticated) return authenticated;
   if (!isSameOriginMutation(request)) return NextResponse.json({ error: "INVALID_INPUT", message: "The submitted value is invalid." }, { status: 400 });
   try {
-    const body = await request.json() as { status?: unknown };
+    const body = await request.json() as { status?: unknown; action?: unknown; profile?: unknown };
+    if (body.profile !== undefined) {
+      const gate = await requirePermissionPrincipal(request, "profiles.moderate");
+      if (gate.response) return gate.response;
+      const existing = await getAdminProfile((await context.params).id);
+      if (!existing) return NextResponse.json({ message: "الملف غير موجود" }, { status: 404 });
+      const input = parseProfileInput(body.profile);
+      const action = body.action === "submit" ? "pending_review" : "draft";
+      const issues = action === "pending_review" ? validateProfileForPublication(input) : [];
+      if (issues.length > 0) return NextResponse.json({ message: "لا يمكن إرسال الملف للمراجعة", issues }, { status: 422 });
+      const profile = await saveAdminProfile(existing.profile.userId, input, action, gate.principal.id);
+      return NextResponse.json({ profile });
+    }
     const permission = body.status === "published" ? "profiles.publish" : "profiles.moderate";
     const gate = await requirePermissionPrincipal(request, permission);
     if (gate.response) return gate.response;

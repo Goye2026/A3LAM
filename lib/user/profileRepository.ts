@@ -281,6 +281,23 @@ export async function getAdminProfile(id: string) {
   return profileById(getDb(), id);
 }
 
+export async function listAdminProfileOwners() {
+  const db = getDb();
+  const accounts = await db.select({ id: schema.userAccounts.id, name: schema.userAccounts.name, email: schema.userAccounts.email }).from(schema.userAccounts).where(eq(schema.userAccounts.role, "user")).orderBy(asc(schema.userAccounts.name)).limit(500);
+  const profiles = await db.select({ userId: schema.profiles.userId }).from(schema.profiles);
+  const used = new Set(profiles.map((item) => item.userId));
+  return accounts.filter((account) => !used.has(account.id));
+}
+
+export async function saveAdminProfile(userId: string, input: ProfileInput, status: "draft" | "pending_review", actorId: string | null = null) {
+  const existing = await getProfileForUser(userId);
+  const profile = await saveUserProfile(userId, input, status);
+  if (!profile) return null;
+  const db = getDb();
+  await db.insert(schema.auditLogs).values({ id: randomUUID(), actorType: "admin_identity", actorId, entityType: "profile", entityId: profile.profile.id, field: "profile", oldValue: existing ? existing.profile.status : null, newValue: status, action: existing ? "update_profile" : "create_profile", reason: null });
+  return profile;
+}
+
 export async function transitionAdminProfile(id: string, nextStatus: ProfileStatus, actorId: string | null = null) {
   const current = await getAdminProfile(id);
   if (!current) return null;

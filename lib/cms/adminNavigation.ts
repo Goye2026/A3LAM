@@ -7,6 +7,7 @@ type AdminCopy = Pick<
   | "adminDashboard"
   | "adminPeople"
   | "adminAddPerson"
+  | "adminProfiles"
   | "adminCategories"
   | "adminReviewContent"
   | "adminContent"
@@ -67,6 +68,11 @@ export function getAdminNavigation(copy: AdminCopy): readonly CmsAdminNavGroup[]
         item("posts", copy.adminCmsPosts, "/admin/content/posts", "content.read"),
         item("tags", copy.adminCmsTags, "/admin/content/tags", "taxonomy.read"),
       ],
+    },
+    {
+      id: "professional-profiles",
+      label: copy.adminProfiles,
+      items: [item("profiles", copy.adminProfiles, "/admin/profiles", "profiles.read")],
     },
     {
       id: "media",
