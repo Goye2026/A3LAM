@@ -5077,3 +5077,62 @@ textarea.admin-input { resize: vertical; }
   .editorial-person-status { text-align: center; }
   .profile-sources-section .source-item::before { flex-basis: 1.6rem; }
 }
+
+/* PHASE 17.30.1.1 — isolated mobile editorial hero */
+@media (max-width: 39.99rem) {
+  .editorial-person-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "primary"
+      "portrait"
+      "categories"
+      "status";
+    align-items: start;
+    gap: var(--space-5);
+    min-height: 0;
+    padding: var(--space-5);
+    overflow: visible;
+  }
+
+  .editorial-person-hero::before { display: none; }
+  .editorial-person-heading { display: contents; }
+  .editorial-person-primary { grid-area: primary; min-width: 0; text-align: center; }
+  .editorial-person-hero .profile-avatar {
+    grid-area: portrait;
+    justify-self: center;
+    width: min(12rem, 62vw);
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 4 / 5;
+  }
+  .editorial-person-primary .profile-hero-kicker { justify-content: center; }
+  .editorial-person-heading h1 {
+    max-width: 100%;
+    margin-block: var(--space-3) var(--space-2);
+    font-size: clamp(2rem, 10vw, 3rem);
+    line-height: 1.18;
+    overflow-wrap: anywhere;
+  }
+  .editorial-person-heading .profile-role { margin-block: 0; }
+  .editorial-person-heading .profile-lead {
+    max-width: 34rem;
+    margin-inline: auto;
+    margin-block: var(--space-4) 0;
+    font-size: 1rem;
+    line-height: 1.9;
+  }
+  .editorial-person-categories {
+    grid-area: categories;
+    justify-content: center;
+    min-width: 0;
+    margin-block-start: 0;
+  }
+  .editorial-person-status {
+    grid-area: status;
+    width: 100%;
+    margin: 0;
+    padding-block-start: var(--space-3);
+    text-align: center;
+  }
+}
