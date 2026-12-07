@@ -140,8 +140,8 @@ describe("Phase 17.16 media foundation", () => {
     await expect(validateUpload(new File([png], "portrait.jpg", { type: "image/jpeg" }), "portrait")).rejects.toBeInstanceOf(InvalidUploadError);
   });
 
-  it("requires source and license before public visibility", () => {
-    expect(() => parseMediaMetadataInput({ altText: "صورة", sourceUrl: null, attribution: "", license: "", visibility: "public" })).toThrow(MediaInputError);
+  it("allows optional source and license before public visibility", () => {
+    expect(parseMediaMetadataInput({ altText: "صورة", sourceUrl: null, attribution: "", license: "", visibility: "public" })).toMatchObject({ visibility: "public", sourceUrl: null, license: "" });
     expect(parseMediaMetadataInput({ altText: "صورة", sourceUrl: "https://example.com/image", attribution: "Example", license: "CC BY", visibility: "public" })).toMatchObject({ visibility: "public", sourceUrl: "https://example.com/image" });
   });
 

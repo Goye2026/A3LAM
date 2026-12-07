@@ -81,7 +81,7 @@ describe("Phase 17.19.11 schema-recovery forensic contracts", () => {
   it("does not turn an unavailable catalog into fake cards or fake counts", () => {
     expect(page).toContain("dataUnavailable");
     expect(page).toContain("copy.dataUnavailable");
-    expect(page).toContain("people.length");
+    expect(page).toContain("displayPeople.length");
     expect(page).not.toContain("ibn-khaldun");
     expect(page).not.toContain("samplePeople");
   });
